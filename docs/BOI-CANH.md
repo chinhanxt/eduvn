@@ -78,12 +78,12 @@
 6. (Cuối) Deploy HTTPS và Zalo.
 
 ## 8. Cách làm việc
-- **Tìm code bằng graphify trước khi mở file** (đỡ tốn token): `graphify query "<câu hỏi>"`, `graphify explain "X"`, `graphify path A B`, chạy trong thư mục có `graphify-out/` (hiện là `~/projects/eduvn-wt/integ`; dựng mới bằng `graphify update .`, `graphify-out/` không commit).
+- **Tìm code bằng graphify trước khi mở file** (đỡ tốn token): `graphify query "<câu hỏi>"`, `graphify explain "X"`, `graphify path A B`, chạy ở gốc repo `~/projects/eduvn` (lần đầu hoặc khi code đổi: `graphify update .`; `graphify-out/` đã được git bỏ qua).
 - **Nhánh và worktree:** mỗi việc một worktree `~/projects/eduvn-wt/<tên>` từ `origin/main`. Agent không merge vào main; điều phối viên gộp sau khi chạy lại toàn bộ test. Push repo `chinhanxt/eduvn`: `gh auth switch -h github.com -u chinhanxt` → push → `gh auth switch -h github.com -u xT-chinhan`.
 - **Commit** viết tiếng Việt, cuối message có `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` (agent Claude).
 - **Máy yếu:** RAM 15 GB, 1 GPU dùng chung, /home hay gần đầy.
   - Việc nặng (test, build, render, TTS) chạy **tuần tự** qua `~/video-studio/bin/heavy run eduvn -- flock /tmp/eduvn-heavy.lock <lệnh>`; vitest `--maxWorkers=2`.
   - Tối đa khoảng 3 agent cùng lúc. File tạm, ảnh, build để ở `/tmp`.
   - Shell có sẵn `PORT=3300` của app khác: luôn đặt PORT tường minh hoặc `env -u PORT`.
-- **Cổng AI:** chạy từ `~/projects/eduvn-wt/integ/gateway` bằng `env -u PORT -u HOST pnpm start` (:4340, proxy :8900 tự bật lại). Token ở `.env` trong đó, không in ra.
+- **Cổng AI:** chạy từ `~/projects/eduvn/gateway` bằng `env -u PORT -u HOST pnpm start` (:4340, proxy :8900 tự bật lại). Token ở `.env` trong đó, không in ra.
 - **Chủ dự án làm việc theo kiểu:** câu hỏi chỉ cần trả lời, chờ duyệt rồi mới làm. Trả lời ngắn, bằng tiếng Việt. Tự quyết chuyện kỹ thuật; chỉ hỏi khi tốn tiền, ra bên ngoài hoặc khó đảo ngược.
