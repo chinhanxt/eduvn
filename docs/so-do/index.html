@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EDUVN — Sơ đồ dự án</title>
+<style>
+:root{--bg:#FDFCF9;--ink:#1C1B1A;--mute:#6D645A;--line:#E6E2D8;--blue:#2F5D8A;--ok:#1F7A55;--wait:#2F5D8A;--wip:#6B4FA0;--mock:#7A746B}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,"Segoe UI",sans-serif}
+main{max-width:1320px;margin:auto;padding:48px 40px 64px}
+h1{font:600 38px/1.15 "Source Serif 4",Georgia,serif;margin:0;color:var(--blue)}.sub{color:var(--mute);margin:6px 0 22px}
+.legend{display:flex;flex-wrap:wrap;gap:22px;padding:14px 0;border-block:1px solid var(--line);margin-bottom:34px;font-size:14px}.legend span{display:flex;align-items:center;gap:8px}
+i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}.ok{background:var(--ok)}.wait{background:var(--wait)}.wip{background:var(--wip)}.mock{background:transparent;border:1.5px dashed var(--mock)}
+section{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:start}
+.lab{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);padding-top:15px}
+.row{display:grid;gap:14px}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}.c5{grid-template-columns:repeat(5,1fr)}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}.box b{display:block;font-weight:600}.box small{display:block;color:var(--mute);font-size:13px;line-height:1.45;margin-top:2px}
+.box.h{border-top:3px solid var(--blue)}.dash{background:transparent;border-style:dashed;border-color:#BDB7AB}
+.arrow{margin:9px 0 9px 174px;color:#A9A398;font-size:18px;line-height:1;text-align:center}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grp h3{margin:0 0 8px;font-size:15px;font-weight:600;color:var(--blue)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+h2{font:600 25px "Source Serif 4",Georgia,serif;margin:50px 0 16px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}td:last-child,th:last-child{text-align:right}
+.road{display:block!important}.step{position:relative;padding:0 0 18px 26px;border-left:2px solid var(--line);margin-left:6px}.step:last-child{border-left-color:transparent;padding-bottom:0}.step:before{content:"";position:absolute;top:4px;left:-8px;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--blue)}.step.now:before{background:var(--blue)}.step b{display:block}.step small{color:var(--mute);font-size:13px;display:block}
+.two{display:grid;grid-template-columns:1.05fr 1fr;gap:36px}
+@media(max-width:1000px){section{grid-template-columns:1fr}.arrow{margin-left:0}.c3,.c4,.c5,.feat,.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>EDUVN — Sơ đồ dự án</h1><p class="sub">Trường học trực tuyến có AI cho giáo viên, học sinh và sinh viên. Dự án dự thi: phần lõi chạy thật, phần mở rộng là demo tự chạy.</p>
+<div class="legend"><span><i class="ok"></i>Đã chạy trên main</span><span><i class="wait"></i>Xong, chờ gộp</span><span><i class="wip"></i>Đang làm dở</span><span><i class="mock"></i>Sẽ làm mockup</span></div>
+
+<section><div class="lab">Người dùng</div><div class="row c4"><div class="box"><b>Giáo viên</b><small>Soạn, giao, chấm, theo dõi lớp</small></div><div class="box"><b>Học sinh · Sinh viên</b><small>Học, làm bài, hỏi gia sư</small></div><div class="box dash"><b>Phụ huynh</b><small>Xem tiến độ, điểm (mockup)</small></div><div class="box"><b>Khách</b><small>Vào đấu trường, xem lời giải</small></div></div></section>
+<div class="arrow">↓</div>
+<section><div class="lab">Giao diện</div><div class="row c3"><div class="box h"><b>Cổng Giáo viên · /gv</b><small>Skin “Công cụ chính xác”, xanh #3346D1</small></div><div class="box h" style="border-top-color:#0B7466"><b>Cổng Học · /hoc</b><small>Skin “Học đường hiện đại”, lục #0B7466</small></div><div class="box h" style="border-top-color:#6D645A"><b>Công khai · /</b><small>Đăng nhập, /choi, /loi-giai</small></div></div></section>
+<div class="arrow">↓</div>
+<section><div class="lab">Chức năng</div><div class="feat">
+<div class="box grp"><h3>Soạn &amp; ra đề</h3><ul><li><i class="ok"></i>Ngân hàng câu hỏi</li><li><i class="ok"></i>Ra đề theo CV 7991</li><li><i class="ok"></i>Giáo án, đề cương, slide</li><li><i class="ok"></i>Công thức, bảng giảng</li><li><i class="ok"></i>Sơ đồ, hình không gian</li></ul></div>
+<div class="box grp"><h3>Bài giảng AI &amp; video</h3><ul><li><i class="ok"></i>Sinh bài, trình phát, MP4</li><li><i class="ok"></i>Giọng VieNeu, Manim, HyperFrames</li><li><i class="ok"></i>Nền trắng: 5/28 khuôn</li><li><i class="wip"></i>Studio AI tự sáng tác (S1)</li><li><i class="wip"></i>PowerPoint, HTML offline (GX)</li></ul></div>
+<div class="box grp"><h3>Lớp học &amp; chấm</h3><ul><li><i class="ok"></i>Lớp, giao bài, phòng thi</li><li><i class="ok"></i>Chấm phiếu từ ảnh, viết tay</li><li><i class="ok"></i>Sổ điểm, báo cáo “Hôm nay”</li><li><i class="ok"></i>Đấu trường kiểu Kahoot</li><li><i class="wait"></i>Cổng HS mới, linh vật Mầm</li></ul></div>
+<div class="box grp"><h3>Gia sư &amp; tự học</h3><ul><li><i class="ok"></i>Gia sư có trích dẫn</li><li><i class="ok"></i>Lời giải từng bước, tự kiểm</li><li><i class="ok"></i>Luyện tập, lộ trình, giáo trình</li><li><i class="ok"></i>OCR, đọc nét tay</li><li><i class="wip"></i>Gia sư tác tử (G6)</li></ul></div>
+<div class="box grp"><h3>5 gói môn</h3><ul><li><i class="wait"></i>Lịch sử: chiến dịch, dòng thời gian</li><li><i class="wait"></i>Địa lý: bản đồ, nhiệt-ẩm</li><li><i class="wait"></i>Hoá học: phòng thí nghiệm</li><li><i class="wait"></i>Sinh học: phòng lab, di truyền</li><li><i class="wip"></i>Ngữ văn: chưa commit</li></ul></div>
+<div class="box grp dash"><h3>Mở rộng (395 mục)</h3><ul><li><i class="mock"></i>Lớp học đa tác tử, bàn tròn</li><li><i class="mock"></i>Workbench chat để soạn</li><li><i class="mock"></i>PBL, IDE chạy code</li><li><i class="mock"></i>Nghiên cứu sâu, podcast, ghi chú</li><li><i class="mock"></i>Lịch, đọc tài liệu, phụ huynh</li></ul></div>
+</div></section>
+<div class="arrow">↓</div>
+<section><div class="lab">Hệ thống</div><div class="row c4"><div class="box"><b>Server</b><small>Fastify 5, TypeScript, MCP</small></div><div class="box"><b>Dữ liệu</b><small>Postgres, Drizzle (migration tới 0015)</small></div><div class="box"><b>Đăng nhập</b><small>Keycloak, mã lớp + PIN cho HS</small></div><div class="box"><b>Cổng AI · :4340</b><small>Chọn model theo task, qua proxy :8900</small></div></div></section>
+<div class="arrow">↓</div>
+<section><div class="lab">Dựng nội dung</div><div class="row c5"><div class="box"><b>Manim</b><small>Hoạt hình toán, lý</small></div><div class="box"><b>HyperFrames</b><small>HTML → video</small></div><div class="box"><b>VieNeu</b><small>Giọng đọc tiếng Việt</small></div><div class="box"><b>FFmpeg · Chrome</b><small>Ghép và xuất MP4</small></div><div class="box"><b>OpenCV.js · KaTeX</b><small>Quét phiếu, công thức</small></div></div></section>
+
+<div class="two"><div><h2>395 mục sẽ mockup</h2><table><tr><th>Gói</th><th>Nội dung</th><th>Mục</th></tr>
+<tr><td>G1</td><td>Giọng, nhận giọng, file, ảnh, tìm web</td><td>38</td></tr><tr><td>G2</td><td>Bài giảng AI đầy đủ, editor</td><td>49</td></tr><tr><td>G3</td><td>Lớp học đa tác tử, bảng AI</td><td>58</td></tr><tr><td>G4</td><td>Workbench, thư viện khoá học</td><td>30</td></tr><tr><td>G5</td><td>PBL, sandbox, IDE</td><td>23</td></tr><tr><td>G6</td><td>Gia sư tác tử, nghiên cứu, ghi chú</td><td>73</td></tr><tr><td>G7</td><td>Học liệu, lịch, phụ huynh</td><td>111</td></tr><tr><td>GX</td><td>Xuất/nhập PPTX, HTML, zip</td><td>13</td></tr></table></div>
+<div><h2>Lộ trình từ đây</h2><div class="road" style="grid-template-columns:1fr"><div class="step now"><b>1. Gộp &amp; làm đẹp</b><small>5 gói môn + cổng HS, chuẩn clean, thoáng</small></div><div class="step"><b>2. Bộ máy demo + 3 màn mẫu</b><small>Lớp học AI, Workbench, Nghiên cứu sâu; anh duyệt</small></div><div class="step"><b>3. Mockup đủ 395 mục</b><small>Khoảng 45–55 màn, có bảng đối chiếu</small></div><div class="step"><b>4. Mạch demo tự chạy</b><small>GV soạn → giao → HS học → chấm → báo cáo</small></div><div class="step"><b>5. Đồ nộp thi</b><small>Video 2–3 phút, slide, link demo</small></div></div></div></div>
+</main></body></html>

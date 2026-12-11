@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDUVN — Toàn bộ chức năng</title>
+<link rel="stylesheet" href="xyflow.css">
+<style>
+:root{--bg:#FDFCF9;--ink:#1C1B1A;--mute:#7A746B;--line:#E4DFD4;--blue:#2F5D8A;--ok:#1F7A55;--wip:#6B4FA0;--plan:#2F5D8A;--mock:#A39C90}
+*{box-sizing:border-box}html,body,#app{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.35 Inter,system-ui,"Segoe UI",sans-serif}
+.top{position:absolute;z-index:5;top:22px;left:34px;pointer-events:none}
+.top h1{margin:0;font:600 30px/1.1 "Source Serif 4",Georgia,serif;color:var(--blue)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.filters{position:absolute;z-index:5;top:30px;right:34px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.filters button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:500 13px Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.filters button.off{opacity:.38}
+.filters b{font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+i.d{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.ok{background:var(--ok)}.wip{background:var(--wip)}.plan{background:transparent;box-shadow:inset 0 0 0 1.5px #A39C90}.mock{background:#7FA3C9}
+.g{width:100%;height:100%;border:1px solid var(--line);border-radius:18px;background:#fff}
+.g .gh{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 0}
+.g .gt{font:600 17px "Source Serif 4",Georgia,serif;color:var(--c)}
+.g .gn{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.g.core{background:var(--ink);border-color:var(--ink);display:flex;flex-direction:column;justify-content:center;padding:0 22px}
+.g.core .gt{color:#fff;font-size:22px}.g.dark{border:1.5px solid #1C1B1A}.g.core .gs{color:#cfcac0;font-size:13px;margin-top:4px}
+.chip{display:flex;align-items:center;gap:8px;width:100%;height:100%;padding:0 11px;border-radius:10px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s,background .2s}
+.chip:hover{background:#F4F1EA}
+.chip.dim{opacity:.13}
+.react-flow__handle{opacity:0}
+.react-flow__attribution{display:none}
+.react-flow__controls{box-shadow:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.react-flow__controls-button{background:#fff;border-bottom:1px solid var(--line)}
+.react-flow__minimap{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+</style>
+<script type="importmap">{"imports":{
+"react":"https://esm.sh/react@19.1.0","react/jsx-runtime":"https://esm.sh/react@19.1.0/jsx-runtime",
+"react-dom":"https://esm.sh/react-dom@19.1.0?external=react","react-dom/client":"https://esm.sh/react-dom@19.1.0/client?external=react",
+"@xyflow/react":"https://esm.sh/@xyflow/react@12?external=react,react-dom"}}</script>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import React, { useState, useMemo } from "react";
+import { createRoot } from "react-dom/client";
+import { ReactFlow, Background, Controls, MarkerType, Handle, Position } from "@xyflow/react";
+const h = React.createElement;
+
+/* trạng thái: ok = đã có · wip = đang làm · plan = sắp làm thật · mock = bản mô phỏng */
+const S = { ok: "Chạy thật", mock: "Mô phỏng (đã có màn)", plan: "Chưa làm" };
+
+/* [id, tên nhóm, màu, cột, hàng, danh sách [chức năng, trạng thái]] */
+const GROUPS = [
+  ["soan", "Soạn & ra đề", "#3346D1", 0, 0, [
+    ["Ngân hàng câu hỏi", "ok"], ["Ra đề CV 7991", "ok"], ["Ma trận đề", "ok"], ["Xuất Word", "ok"],
+    ["Giáo án", "ok"], ["Đề cương học phần", "ok"], ["Slide", "ok"], ["Văn bản", "ok"],
+    ["Ô công thức · bàn phím toán", "ok"], ["Bảng giảng", "ok"], ["Sơ đồ · công thức", "ok"],
+    ["Hình không gian SGK", "ok"], ["Kỹ năng sư phạm", "ok"], ["Dạy theo năng lực 2018", "mock"], ["Trò chơi lớp học", "ok"]]],
+  ["bg", "Bài giảng AI & video", "#3346D1", 1, 0, [
+    ["Sinh bài 1 chạm", "ok"], ["Duyệt · sửa dàn ý", "mock"], ["Trình phát spotlight", "ok"], ["Editor kéo thả · hoàn tác", "mock"],
+    ["Giọng VieNeu", "ok"], ["Nhân bản giọng", "mock"], ["Xuất MP4", "ok"], ["PowerPoint gốc · Office Math", "mock"],
+    ["HTML offline · gói zip", "mock"], ["Nhập PPTX", "mock"], ["Ảnh minh hoạ AI", "mock"], ["Nghiên cứu web khi soạn", "mock"],
+    ["28 khuôn hoạt hình", "ok"], ["Studio AI tự sáng tác", "mock"], ["Kho 87 skill hoạt hình", "mock"], ["Infographic", "mock"]]],
+  ["lophoc", "Lớp học AI", "#3346D1", 2, 1, [
+    ["GV AI · trợ giảng · bạn học AI", "mock"], ["Bàn tròn tranh luận", "mock"], ["Hỏi bằng giọng", "mock"], ["Ngắt lời", "mock"],
+    ["AI vẽ bảng trắng", "mock"], ["AI điều khiển mô phỏng", "mock"], ["Quiz chấm AI tức thì", "mock"], ["Thẻ kết khoá", "mock"],
+    ["Bạn đồng hành", "mock"], ["Nhóm tranh luận", "mock"], ["Phòng tập tư vấn", "mock"]]],
+  ["giay", "Giấy tờ giáo viên", "#3346D1", 0, 1, [
+    ["Kế hoạch bài dạy CV 5512", "mock"], ["Sổ đầu bài", "mock"], ["Báo cáo tổ", "mock"], ["Nhập VNEdu · SMAS", "mock"],
+    ["Chia sẻ học liệu tổ", "mock"], ["Thư viện khoá học", "mock"], ["Duyệt đề tổ chuyên môn", "mock"]]],
+
+  ["lop", "Lớp & chấm", "#0B7466", 2, 0, [
+    ["Lớp · mã lớp · QR", "ok"], ["Giao bài", "ok"], ["Phòng thi tập trung", "ok"], ["Chống rời tab", "ok"],
+    ["Chấm tự động", "ok"], ["Chấm phiếu từ ảnh", "ok"], ["Chấm viết tay", "ok"], ["Sổ điểm · điểm danh", "ok"],
+    ["Nhận xét AI", "ok"], ["Hôm nay GV · HS", "ok"], ["Đấu trường Kahoot", "ok"], ["Giao bài phân hoá", "mock"],
+    ["Bài tập chống AI", "mock"], ["Nhận diện bài làm AI", "mock"]]],
+  ["core", "AI phát hiện", "#1C1B1A", 3, 0, null],
+  ["tuhoc", "Gia sư & tự học", "#0B7466", 4, 0, [
+    ["Gia sư có trích dẫn", "ok"], ["Gợi ý Socratic", "ok"], ["Lời giải từng bước", "ok"], ["Tự kiểm đáp số", "ok"],
+    ["Thư viện lời giải", "ok"], ["Luyện tập · ôn ngắt quãng", "ok"], ["Sổ câu sai", "mock"], ["Lộ trình thành thạo", "ok"],
+    ["Vòng lặp lỗ hổng", "mock"], ["Giáo trình AI", "ok"], ["OCR · chữ viết tay", "ok"], ["Gia sư tác tử", "mock"],
+    ["Nghiên cứu sâu", "mock"], ["Trí nhớ dài hạn", "mock"], ["Podcast 2 giọng", "mock"], ["Sổ tay học tập", "mock"],
+    ["Ghi chú · Co-Writer", "mock"], ["Đọc tài liệu nhập vai", "mock"], ["Học qua video", "mock"], ["Lịch · nhắc học", "mock"],
+    ["Ôn thi THPT · ĐH", "mock"], ["Hướng nghiệp", "mock"]]],
+  ["mon", "Kho công cụ", "#0B7466", 5, 0, [
+    ["Bạn cần công cụ gì?", "mock"], ["AI tạo công cụ theo yêu cầu", "mock"], ["Khối dựng sẵn", "mock"], ["Tự kiểm công cụ", "mock"],
+    ["Mô phỏng PhET", "mock"], ["Phân tử 2D · 3D", "mock"], ["Python · Blockly", "mock"], ["Bản đồ · thiên văn", "mock"], ["Nhạc lý · piano", "mock"],
+    ["Văn · đọc thơ, tu từ", "mock"], ["Sử · dòng thời gian, chiến dịch", "mock"], ["Địa · bản đồ, nhiệt ẩm", "mock"], ["Hoá · phương trình, bảng tuần hoàn", "mock"],
+    ["Sinh · di truyền, phân bào", "mock"], ["Toán · đồ thị, hình học", "ok"], ["Lý · mạch điện, quang", "mock"], ["Tiếng Anh · phát âm", "mock"],
+    ["Đại học · kinh tế, thống kê", "mock"], ["Lập trình · PBL · IDE", "mock"], ["Cộng đồng GV chia sẻ", "mock"]]],
+  ["aihs", "AI hồ sơ", "#1C1B1A", 3, 1, [
+    ["Mỗi HS · SV một AI riêng", "mock"], ["Bản đồ năng lực", "mock"], ["Đường quên từng khái niệm", "mock"], ["Lỗi đặc trưng", "mock"],
+    ["Nhịp học · thói quen", "mock"], ["Mục tiêu · hướng nghiệp", "mock"], ["AI riêng giáo viên", "mock"], ["AI riêng phụ huynh", "mock"],
+    ["AI riêng nhà trường", "mock"], ["AI phối hợp có quyền", "mock"], ["Bàn giao khi đổi lớp", "mock"], ["Học bạ sống cấp 2 → ĐH", "mock"],
+    ["AI biết gì về em · sửa · quên", "mock"], ["AI local tại trường", "mock"]]],
+  ["ph", "Phụ huynh", "#8A4FA0", 6, 0, [
+    ["Vào bằng link · QR", "mock"], ["Con hôm nay", "mock"], ["Cách kèm con", "mock"], ["Nghe đọc to", "mock"],
+    ["Hỏi cô bằng giọng", "mock"], ["Infographic tuần", "mock"], ["Nhận qua Zalo", "mock"]]],
+  ["truong", "Nhà trường", "#B0425B", 6, 1, [
+    ["Bức tranh toàn trường", "mock"], ["So sánh lớp · GV", "mock"], ["Cảnh báo sớm", "mock"], ["Sức khoẻ tinh thần", "mock"],
+    ["Quản lý người dùng", "mock"], ["Nhật ký kiểm toán", "mock"]]],
+  ["wb", "Workbench", "#2F5D8A", 1, 1, [
+    ["Chat để soạn khoá", "mock"], ["45 công cụ · 24 skill", "mock"], ["Công bố · nhân bản", "mock"], ["Tour làm quen", "mock"],
+    ["Cài như app", "mock"]]],
+  ["nen", "Nền tảng", "#7A746B", 6, 2, [
+    ["2 cổng GV · HS", "ok"], ["Sáng · tối", "ok"], ["Đăng nhập Keycloak", "ok"], ["Cổng AI chung", "ok"],
+    ["MCP cho agent", "ok"], ["Whisper · đọc mọi file", "mock"], ["Tìm web SearXNG", "mock"], ["Mạng yếu · offline", "mock"],
+    ["Demo tự chạy", "plan"], ["Deploy HTTPS", "plan"], ["Kết nối Zalo", "plan"]]],
+];
+
+const COLW = 300, GAPX = 64, GAPY = 34, CHIP = 30, HEAD = 50, PADB = 14, COREH = 150;
+const hOf = g => g[5] ? HEAD + g[5].length * CHIP + PADB : COREH;
+const colH = c => GROUPS.filter(g => g[3] === c).reduce((a, g) => a + hOf(g) + GAPY, -GAPY);
+const MAXH = Math.max(...[0, 1, 2, 3, 4, 5, 6].map(colH));
+const yOf = g => { const c = g[3]; let y = (MAXH - colH(c)) / 2; for (const o of GROUPS.filter(x => x[3] === c && x[4] < g[4])) y += hOf(o) + GAPY; return y; };
+
+const Group = ({ data }) => data.core
+  ? h("div", { className: "g core" }, h(Handle, { type: "target", position: Position.Left }), h("div", { className: "gt" }, "AI phát hiện"),
+      h("div", { className: "gs" }, "Phát hiện → Cá nhân hoá → Báo đúng người"), h(Handle, { type: "source", position: Position.Right }),
+      h(Handle, { type: "source", id: "b", position: Position.Bottom }))
+  : h("div", { className: "g", style: { "--c": data.c, ...(data.c === "#1C1B1A" ? { border: "1.5px solid #1C1B1A" } : {}) } },
+      h(Handle, { type: "target", position: Position.Left }), h(Handle, { type: "target", id: "t", position: Position.Top }),
+      h("div", { className: "gh" }, h("span", { className: "gt" }, data.t), h("span", { className: "gn" }, data.n)),
+      h(Handle, { type: "source", position: Position.Right }), h(Handle, { type: "source", id: "b", position: Position.Bottom }));
+const Chip = ({ data }) => h("div", { className: `chip ${data.dim ? "dim" : ""}` }, h("i", { className: `d ${data.s}` }), data.t);
+const nodeTypes = { g: Group, chip: Chip };
+
+function build(show) {
+  const nodes = [];
+  for (const g of GROUPS) {
+    const [id, t, c, col, , items] = g;
+    const x = col * (COLW + GAPX), y = yOf(g);
+    if (!items) { nodes.push({ id, type: "g", position: { x, y }, data: { core: 1 }, style: { width: COLW, height: COREH }, draggable: false }); continue; }
+    nodes.push({ id, type: "g", position: { x, y }, data: { t, c, n: items.length }, style: { width: COLW, height: hOf(g) } });
+    items.forEach(([ft, st], i) => nodes.push({ id: `${id}-${i}`, type: "chip", parentId: id, extent: "parent", draggable: false,
+      position: { x: 8, y: HEAD + i * CHIP }, style: { width: COLW - 16, height: CHIP - 2 }, data: { t: ft, s: st, dim: !show[st] } }));
+  }
+  return nodes;
+}
+const E = (s, t, o = {}) => ({ id: `${s}-${t}`, source: s, target: t, type: "smoothstep", sourceHandle: o.sh, targetHandle: o.th,
+  markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: o.c || "#B9B2A5" }, animated: !!o.a,
+  style: { stroke: o.c || "#CFC8BB", strokeWidth: o.w || 1.8, strokeDasharray: o.d ? "6 6" : undefined }, pathOptions: { borderRadius: 22 } });
+const edges = [
+  E("soan", "bg", { d: 1 }), E("bg", "lop", { d: 1 }), E("wb", "lophoc", { d: 1 }),
+  E("lop", "core", { c: "#2F5D8A", w: 2.4, a: 1 }), E("lophoc", "core", { c: "#2F5D8A", d: 1 }),
+  { ...E("core", "aihs", { c: "#1C1B1A", w: 2.2 }), sourceHandle: "b", targetHandle: "t" },
+  E("core", "tuhoc", { c: "#2F5D8A", w: 2.4, a: 1 }), E("aihs", "tuhoc", { c: "#1C1B1A", d: 1 }),
+  E("mon", "tuhoc", { d: 1 }),
+  E("aihs", "ph", { c: "#8A4FA0" }), E("aihs", "truong", { c: "#B0425B" }),
+];
+
+function App() {
+  const [show, setShow] = useState({ ok: true, mock: true, plan: true });
+  const nodes = useMemo(() => build(show), [show]);
+  const count = useMemo(() => { const c = { ok: 0, mock: 0, plan: 0 }; GROUPS.forEach(g => g[5]?.forEach(([, s]) => c[s]++)); return c; }, []);
+  const total = Object.values(count).reduce((a, b) => a + b, 0);
+  return h(React.Fragment, null,
+    h("div", { className: "top" }, h("h1", null, "EDUVN — toàn bộ"), h("p", null, `${total} chức năng · 14 mảng`)),
+    h("div", { className: "filters" }, Object.keys(S).map(k => h("button", { key: k, className: show[k] ? "" : "off",
+      onClick: () => setShow(v => ({ ...v, [k]: !v[k] })) }, h("i", { className: `d ${k}` }), S[k], h("b", null, count[k])))),
+    h(ReactFlow, { nodes, edges, nodeTypes, fitView: true, fitViewOptions: { padding: 0.06 }, nodesConnectable: false,
+      minZoom: 0.15, maxZoom: 2, proOptions: { hideAttribution: true } },
+      h(Background, { color: "#E9E4D9", gap: 28, size: 1.2 }), h(Controls, { showInteractive: false })));
+}
+createRoot(document.getElementById("app")).render(h(App));
+</script>
+</body></html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDUVN — Luồng dự án</title>
+<link rel="stylesheet" href="xyflow.css">
+<style>
+:root{--bg:#FDFCF9;--ink:#1C1B1A;--mute:#7A746B;--line:#E4DFD4;--blue:#2F5D8A;--gv:#3346D1;--hs:#0B7466;--ph:#8A4FA0;--bgh:#B0425B;--ai:#2F5D8A}
+*{box-sizing:border-box}html,body,#app{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.4 Inter,system-ui,"Segoe UI",sans-serif}
+.top{position:absolute;z-index:5;top:28px;left:36px;pointer-events:none}
+.top h1{margin:0;font:600 30px/1.1 "Source Serif 4",Georgia,serif;color:var(--blue)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.tabs{position:absolute;z-index:5;top:32px;right:36px;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;font:500 13px Inter,system-ui,sans-serif;color:var(--mute);padding:7px 16px;border-radius:999px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff}
+.n{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:150px;box-shadow:0 1px 2px #1c1b1a0d;transition:transform .2s,box-shadow .2s}
+.n:hover{transform:translateY(-2px);box-shadow:0 8px 24px #1c1b1a14}
+.n .k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--c,var(--mute))}
+.n .t{font-weight:600;font-size:15px;margin-top:2px}
+.n .s{color:var(--mute);font-size:12.5px;margin-top:2px}
+.n.dot .t:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:1px}
+.n.core{background:var(--ink);color:#fff;border-color:var(--ink);padding:16px 22px}
+.n.core .s{color:#cfcac0}.n.core .k{color:#9fb8d6}
+.n.done{opacity:.6}.n.now{border-color:var(--blue);box-shadow:0 0 0 4px #2f5d8a1f}
+.n.next{border-style:dashed}
+.grp{background:transparent;border:1px dashed #D6D0C4;border-radius:20px}
+.grp .lab{position:absolute;top:-11px;left:18px;background:var(--bg);padding:0 8px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.react-flow__handle{opacity:0}
+.react-flow__attribution{display:none}
+.react-flow__controls{box-shadow:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.react-flow__controls-button{background:#fff;border-bottom:1px solid var(--line)}
+.legend{position:absolute;z-index:5;bottom:26px;right:36px;display:flex;gap:18px;font-size:12.5px;color:var(--mute)}
+.legend span{display:flex;align-items:center;gap:7px}.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+</style>
+<script type="importmap">{"imports":{
+"react":"https://esm.sh/react@19.1.0","react/jsx-runtime":"https://esm.sh/react@19.1.0/jsx-runtime",
+"react-dom":"https://esm.sh/react-dom@19.1.0?external=react","react-dom/client":"https://esm.sh/react-dom@19.1.0/client?external=react",
+"@xyflow/react":"https://esm.sh/@xyflow/react@12?external=react,react-dom"}}</script>
+</head>
+<body><div id="app"></div>
+<script type="module">
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { ReactFlow, Background, Controls, MarkerType, Handle, Position } from "@xyflow/react";
+const h = React.createElement;
+
+const Card = ({ data }) => h("div", { className: `n ${data.cls || ""}`, style: { "--c": data.c } },
+  h(Handle, { type: "target", position: data.tp || Position.Left }),
+  data.k && h("div", { className: "k" }, data.k),
+  h("div", { className: "t" }, data.t),
+  data.s && h("div", { className: "s" }, data.s),
+  h(Handle, { type: "source", position: data.sp || Position.Right }),
+  data.extra ? h(Handle, { type: "source", id: "b", position: Position.Bottom }) : null,
+  data.inB ? h(Handle, { type: "target", id: "b", position: Position.Bottom }) : null,
+  data.inT ? h(Handle, { type: "target", id: "t", position: Position.Top }) : null,
+);
+const Group = ({ data }) => h("div", { className: "grp", style: { width: data.w, height: data.h } }, h("div", { className: "lab" }, data.lab));
+const nodeTypes = { card: Card, grp: Group };
+
+const C = { gv: "var(--gv)", hs: "var(--hs)", ph: "var(--ph)", bgh: "var(--bgh)", ai: "var(--ai)" };
+const n = (id, x, y, d, extra = {}) => ({ id, position: { x, y }, type: "card", data: d, ...extra });
+const e = (s, t, o = {}) => ({ id: `${s}-${t}`, source: s, target: t, type: "smoothstep",
+  markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: o.color || "#A9A398" },
+  style: { stroke: o.color || "#C9C2B5", strokeWidth: o.w || 1.6, strokeDasharray: o.dash ? "5 5" : undefined },
+  animated: !!o.anim, label: o.label, labelStyle: { fill: "#7A746B", fontSize: 12 }, labelBgStyle: { fill: "#FDFCF9" }, ...o.x });
+
+/* ---------- 1. Sản phẩm hoàn chỉnh: vòng lặp lõi ---------- */
+const product = {
+  nodes: [
+    { id: "g1", type: "grp", position: { x: -30, y: 40 }, data: { lab: "Giáo viên tạo", w: 260, h: 330 }, selectable: false, draggable: false, zIndex: -1 },
+    n("soan", 0, 80, { k: "Soạn", t: "Bài giảng AI", s: "slide · video · infographic", c: C.gv, cls: "dot" }),
+    n("de", 0, 190, { k: "Ra đề", t: "Đề & bài tập", s: "CV 7991 · chống AI", c: C.gv, cls: "dot" }),
+    n("giay", 0, 300, { k: "Giấy tờ", t: "Hồ sơ tự động", s: "CV 5512 · VNEdu", c: C.gv, cls: "dot" }),
+
+    n("hoc", 330, 190, { k: "Học sinh", t: "Học & làm bài", s: "mọi môn · offline", c: C.hs, cls: "dot", inB: 1 }),
+
+    n("ai", 610, 175, { k: "AI", t: "Phát hiện", s: "lỗ hổng từng em", cls: "core", extra: 1 }),
+    n("hoso", 600, 330, { k: "AI hồ sơ", t: "Mỗi người một AI", s: "hiểu chủ nhân · AI local", c: "#1C1B1A", cls: "dot", inT: 1 }),
+
+    { id: "g2", type: "grp", position: { x: 860, y: -20 }, data: { lab: "Cá nhân hoá", w: 270, h: 230 }, selectable: false, draggable: false, zIndex: -1 },
+    n("phan", 890, 20, { k: "Tự động", t: "Bài phân hoá", s: "vừa sức từng em", c: C.ai, cls: "dot" }),
+    n("giasu", 890, 120, { k: "Gia sư", t: "Giảng lại riêng", s: "video · sổ tay · podcast", c: C.ai, cls: "dot" }),
+
+    { id: "g3", type: "grp", position: { x: 860, y: 250 }, data: { lab: "Báo đúng người", w: 270, h: 330 }, selectable: false, draggable: false, zIndex: -1 },
+    n("bgv", 890, 290, { k: "Giáo viên", t: "Em cần giúp", s: "không cần chấm", c: C.gv, cls: "dot" }),
+    n("bph", 890, 390, { k: "Phụ huynh", t: "Tin dễ hiểu", s: "cách kèm con · đọc to", c: C.ph, cls: "dot" }),
+    n("bgh", 890, 490, { k: "Nhà trường", t: "Bức tranh chung", s: "cảnh báo sớm", c: C.bgh, cls: "dot" }),
+
+    n("tien", 1240, 190, { k: "Kết quả", t: "Tiến bộ", s: "ôn thi · hướng nghiệp", c: C.hs, cls: "dot", extra: 1 }),
+  ],
+  edges: [
+    e("soan", "hoc"), e("de", "hoc"), e("giay", "hoc", { dash: 1 }),
+    e("hoc", "ai", { color: "#2F5D8A", w: 2.2, anim: 1 }),
+    { ...e("ai", "hoso", { color: "#1C1B1A", w: 2 }), sourceHandle: "b", targetHandle: "t" },
+    e("ai", "phan", { color: "#2F5D8A", w: 2 }), e("ai", "giasu", { color: "#2F5D8A", w: 2 }),
+    e("ai", "bgv"), e("ai", "bph"), e("ai", "bgh"),
+    e("phan", "tien"), e("giasu", "tien"), e("bgv", "tien", { dash: 1 }),
+    { ...e("tien", "hoc", { color: "#2F5D8A", anim: 1, dash: 1 }), sourceHandle: "b", targetHandle: "b", type: "smoothstep",
+      pathOptions: { offset: 400, borderRadius: 28 }, label: "vòng lặp", labelStyle: { fill: "#2F5D8A", fontSize: 12, fontWeight: 600 } },
+  ],
+};
+
+/* ---------- 2. Lộ trình dự án tới khi hoàn thành ---------- */
+const P = (id, x, y, k, t, s, cls, more = {}) => n(id, x, y, { k, t, s, cls, ...more });
+const road = {
+  nodes: [
+    P("r1", 0, 0, "Đã xong", "Lõi dạy & học", "đề · chấm · gia sư · video", "done"),
+    P("r2", 300, 0, "Đã xong", "2 cổng · 5 môn", "giao diện GV/HS", "done"),
+    P("r3", 600, 0, "Đang làm", "Làm đẹp", "clean · trung lập môn", "now"),
+    P("r4", 900, 0, "Tiếp", "Infographic · Sổ tay", "open-notebook · antv", "next", { extra: 1 }),
+    P("r5", 0, 220, "Tiếp", "11 nỗi đau", "phụ huynh · giấy tờ · BGH", "next", { inT: 1 }),
+    P("r6", 300, 220, "Tiếp", "395 mục mockup", "45–55 màn", "next"),
+    P("r7", 600, 220, "Cuối", "Demo tự chạy", "video · slide · link", "next"),
+    n("r8", 900, 208, { k: "Hoàn thành", t: "EDUVN dự thi", s: "deploy · Zalo", cls: "core" }),
+  ],
+  edges: [
+    e("r1", "r2"), e("r2", "r3"), e("r3", "r4", { color: "#2F5D8A", w: 2.2, anim: 1 }),
+    { ...e("r4", "r5", { dash: 1 }), sourceHandle: "b", targetHandle: "t", pathOptions: { borderRadius: 24 } },
+    e("r5", "r6", { dash: 1 }), e("r6", "r7", { dash: 1 }), e("r7", "r8", { dash: 1 }),
+  ],
+};
+
+function App() {
+  const [tab, setTab] = useState(location.hash === "#lo-trinh" ? "lt" : "sp");
+  const g = tab === "sp" ? product : road;
+  const nodes = g.nodes;
+  return h(React.Fragment, null,
+    h("div", { className: "top" },
+      h("h1", null, tab === "sp" ? "EDUVN hoàn chỉnh" : "Lộ trình tới đích"),
+      h("p", null, tab === "sp" ? "Phát hiện → Cá nhân hoá → Báo đúng người" : "Từ lõi đã chạy đến bản dự thi")),
+    h("div", { className: "tabs" },
+      h("button", { className: tab === "sp" ? "on" : "", onClick: () => setTab("sp") }, "Sản phẩm"),
+      h("button", { className: tab === "lt" ? "on" : "", onClick: () => setTab("lt") }, "Lộ trình")),
+    h(ReactFlow, { key: tab, nodes, edges: g.edges, nodeTypes, fitView: true, fitViewOptions: { padding: 0.18 },
+      nodesConnectable: false, proOptions: { hideAttribution: true }, minZoom: 0.3, maxZoom: 1.6 },
+      h(Background, { color: "#E9E4D9", gap: 28, size: 1.2 }), h(Controls, { showInteractive: false })),
+    tab === "sp" && h("div", { className: "legend" },
+      [["Giáo viên", "var(--gv)"], ["Học sinh", "var(--hs)"], ["Phụ huynh", "var(--ph)"], ["Nhà trường", "var(--bgh)"], ["AI", "var(--ai)"]]
+        .map(([t, c]) => h("span", { key: t }, h("i", { style: { background: c } }), t))));
+}
+createRoot(document.getElementById("app")).render(h(App));
+</script>
+</body></html>

@@ -67,7 +67,7 @@
 - **Làm đẹp + đồng bộ xong (2026-11-26):** menu GV 3 nhóm × 6 mục, menu Học 2 nhóm, trang "Tất cả công cụ" mới; thế giới mẫu khớp giữa các gói (GV AI tên "Cô Mây"); mọi màn GV/Học chạy thật đã làm đẹp, trạng thái trống = bản xem trước đa môn; trang gốc `/` = trang giới thiệu EDUVN ("Mỗi em một lối học."), đăng nhập chuyển sang `/dang-nhap`.
 - JS lần đầu (gzip): GV 97,8 KB · Học 96,4 KB · gốc 90,9 KB (ngân sách 100 KB, còn ít dư địa).
 - Nhánh dở chưa gộp: `p14-xuat`, `p14-g1`, `p14-g6`, `anim-s1` (làm thật; nay phạm vi là mockup nên để sau).
-- Ảnh xem nhanh: `.superpowers/xem/` (cục bộ, :5193): `mock-a/ mock-b/ mock-c/ mock-d/`, sơ đồ `toan-bo.html`, `luong.html`.
+- Sơ đồ: `docs/so-do/`. Chạy demo: `PORT=4400 pnpm --filter @eduvn/server exec tsx scripts/serve-demo-v2.ts` + `API_URL=http://127.0.0.1:4400 WEB_PORT=5400 pnpm --filter @eduvn/web exec vite`, vào `/dang-nhap` → Dùng thử nhanh.
 
 ## 7. Lộ trình tiếp theo
 1. Làm đẹp toàn bộ màn hiện có, rà tính trung lập môn, gọn nav (nhiều nhóm mới), đồng bộ số liệu thế giới mẫu giữa các gói.
